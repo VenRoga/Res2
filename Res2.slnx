@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Res2/Res2.csproj" />
+  <Project Path="Res2CoreLib.cs/Res2CoreLib.csproj" Id="3fd87a2d-6a1c-45e9-9dcf-12353bae0457" />
+  <Project Path="Res2Lib/Res2ContractsLib.csproj" />
+</Solution>
