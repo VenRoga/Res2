@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using Res2ContractsLib.Rules;
+﻿using Res2ContractsLib.Rules;
 using Res2ContractsLib.Enums;
 
 namespace Res2ContractsLib.Interfaces.BaseContext

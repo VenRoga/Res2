@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Runtime.InteropServices.Marshalling;
-using System.Text;
-
-namespace Res2ContractsLib.Interfaces
+﻿namespace Res2ContractsLib.Interfaces
 {
     /// <summary>
     /// Представление одного игрока

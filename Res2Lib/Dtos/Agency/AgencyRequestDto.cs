@@ -2,9 +2,6 @@
 using Res2ContractsLib.Enums;
 using Res2ContractsLib.Interfaces;
 using Res2ContractsLib.Rules;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Res2ContractsLib.Dtos.Agency
 {

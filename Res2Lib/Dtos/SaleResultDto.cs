@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Security.AccessControl;
-using System.Text;
-
-namespace Res2ContractsLib.Dtos
+﻿namespace Res2ContractsLib.Dtos
 {
     /// <summary>
     /// дто для результата хода 

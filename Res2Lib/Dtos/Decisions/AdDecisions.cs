@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Res2ContractsLib.Dtos.Decisions
+﻿namespace Res2ContractsLib.Dtos.Decisions
 {
     //перепроверить методы
     /// <summary>
@@ -18,7 +14,5 @@ namespace Res2ContractsLib.Dtos.Decisions
             ProjectId = projectId;
             Advertising = advertising;
         }
-
-
     }
 }

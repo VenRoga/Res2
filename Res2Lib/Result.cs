@@ -1,7 +1,4 @@
 ﻿using Res2ContractsLib.Interfaces;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Res2ContractsLib
 {

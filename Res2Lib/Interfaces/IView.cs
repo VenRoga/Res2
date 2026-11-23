@@ -1,12 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Runtime.CompilerServices;
-using System.Text;
-
-namespace Res2ContractsLib.Interfaces
+﻿namespace Res2ContractsLib.Interfaces
 {
     /// <summary>
-    /// Представление объекта (строится или готово)
+    /// Представление объекта строится или готово
     /// </summary>
     public interface IView
     {
@@ -20,7 +15,7 @@ namespace Res2ContractsLib.Interfaces
         decimal Square { get; } //общая площадь
         decimal SoldSquare {  get; } //проданные метры
         decimal UnSoldSquare { get; } //непроданные метры
-        bool IsCompleted { get; } //построенно или нет
+        bool IsCompleted(int currentMonth); //построенно или нет
 
     }
 }

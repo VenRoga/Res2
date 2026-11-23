@@ -1,12 +1,4 @@
-﻿using Res2ContractsLib.Enums;
-using Res2ContractsLib.Interfaces;
-using Res2ContractsLib.Rules;
-using System;
-using System.Collections.Generic;
-using System.Text;
-using Res2ContractsLib.Dtos.Player;
-
-namespace Res2ContractsLib.Dtos.Agency
+﻿namespace Res2ContractsLib.Dtos.Agency
 {
     //перепроверить  супермаркеты
     /// <summary>

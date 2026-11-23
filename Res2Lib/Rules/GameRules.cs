@@ -1,23 +1,30 @@
 ﻿using Res2ContractsLib.Interfaces;
 using Res2ContractsLib.Enums;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Res2ContractsLib.Rules
-{ //пока затычка
+{ 
+    /// <summary>
+    /// Главные правила игры, включает все остальные правила
+    /// </summary>
     public class GameRules
     {
-        public decimal Money => throw new NotImplementedException();
+        public decimal InitialMoney { get; }
+        public IReadOnlyDictionary<BuildingKindEnum, IBuilding> Buildings { get; }
 
-        public IReadOnlyDictionary<BuildingKindEnum, IBuilding> Build => throw new NotImplementedException();
+        public AdvertisementRules Advertisement { get; }
+        public SynergyRules Synergy { get; }
+        public SeasonMultipliRules SeasonMultipli { get; }
+        public DelayRules Delay { get; }
 
-        public AdvertisementRules AdvertisementRule => throw new NotImplementedException();
-
-        public DelayRules DelayRule => throw new NotImplementedException();
-
-        public SynergyRules SynergyRule => throw new NotImplementedException();
-
-        public SeasonMultipliRules seasonMultipliRule => throw new NotImplementedException();
+        public GameRules(decimal initialMoney, IReadOnlyDictionary<BuildingKindEnum, IBuilding> buildings,
+            AdvertisementRules advertisement, SynergyRules synergy, SeasonMultipliRules seasonMultipli, DelayRules delay)
+        {
+            InitialMoney = initialMoney;
+            Buildings = buildings;
+            Advertisement = advertisement;
+            Synergy = synergy;
+            SeasonMultipli = seasonMultipli;
+            Delay = delay;
+        }
     }
 }

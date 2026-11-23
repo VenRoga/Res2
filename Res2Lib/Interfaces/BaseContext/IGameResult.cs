@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Runtime.ConstrainedExecution;
-using System.Text;
-using Res2ContractsLib;
-
-namespace Res2ContractsLib.Interfaces.BaseContext
+﻿namespace Res2ContractsLib.Interfaces.BaseContext
 {
     /// <summary>
     /// Представление конца игры
