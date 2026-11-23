@@ -1,4 +1,5 @@
-﻿using Res2ContractsLib.Interfaces.BaseContext;
+﻿using Res2ContractsLib.Dtos.Player;
+using Res2ContractsLib.Interfaces.BaseContext;
 
 namespace Res2ContractsLib.Interfaces
 {
@@ -9,6 +10,6 @@ namespace Res2ContractsLib.Interfaces
     {
         string Name { get; } //название стратегии
         string Description { get; } //описание
-        ITurnDecisions Decide(IPlayer player, IGameContext context); //ход машины по стратегии
+        TurnDecision Decide(IPlayer player, IGameContext context); //ход машины по стратегии
     }
 }

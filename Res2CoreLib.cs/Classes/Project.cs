@@ -1,5 +1,4 @@
-﻿using System;
-using Res2ContractsLib.Interfaces;
+﻿using Res2ContractsLib.Interfaces;
 
 namespace Res2CoreLib.Classes
 {
