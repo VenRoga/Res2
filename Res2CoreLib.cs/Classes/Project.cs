@@ -2,8 +2,9 @@
 
 namespace Res2CoreLib.Classes
 {
+    //очень перепроверить
     /// <summary>
-    /// 
+    /// Представляет строительный проект игрока (жилой дом или супермаркет)
     /// </summary>
     public class Project : IView
     {
@@ -11,14 +12,22 @@ namespace Res2CoreLib.Classes
         public int OwnerId { get; }
         public IBuilding Build { get; }
         public int Start { get; }
-        public int End { get; }
-        public int Time { get; }
+        public int End { get; private set; }
+        public int Time { get; private set; }
         public decimal Square { get; }
         public decimal Price { get; private set; }
+
         public void InvestInConstruction()
         {
             Price += MonthlySpend; //прибавляем месячную норму
         }
+
+        public void ApplyDelay(int months = 1)
+        {
+            Time += months;
+            End += months;
+        }
+
         public decimal SoldSquare { get; set; }
         public decimal UnSoldSquare => Square - SoldSquare;
         public bool IsCompleted(int currentMonth) => currentMonth >= End;
@@ -41,7 +50,5 @@ namespace Res2CoreLib.Classes
             Price = 0;
             MonthlySpend = build.Price / Time;
         }
-
-       
     }
 }

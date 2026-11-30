@@ -5,8 +5,9 @@
     /// </summary>
     public interface IGameResult
     {
-        int CurrentTime { get; }
-        int Time { get;  } //сколько прошло времени
+        int CurrentTime { get; } //текущее время   
+        int TotalTime { get;  } //сколько всего времени
+        int TimeCount => CurrentTime - 1; //сколько уже прошло времени
         bool IsFinished { get; } 
         IGameContext GameContext { get; }
 

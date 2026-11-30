@@ -1,21 +1,35 @@
-﻿using Res2ContractsLib.Interfaces;
+﻿using System;
+using System.Collections.Generic;
+using Res2ContractsLib.Interfaces;
 
 namespace Res2ContractsLib
 {
     /// <summary>
-    /// класс реализации результата игры
+    /// итоговый результат игрока по завершении хода
     /// </summary>
     public class Result
     {
         public int PlayerId { get; }
         public string PlayerName { get; }
-        public decimal Money { get; } //денег на конец игры
-        public decimal bonus { get; } //некоторые здания стоят по другому
-        public decimal UnSoldSquare { get; } //непроданная площадь
-        public decimal BuildInProgress { get; } //незаконченные злания
-        public decimal ResultMoney { get; } //итоговая сумма на конец игры 
+        public int Rank { get; set; }
+        public decimal Money { get; }
+        public decimal Bonus { get; }
+        public decimal UnsoldValue { get; }
+        public decimal BuildInProgress { get; }
+        public decimal ResultMoney { get; }
+        public IReadOnlyList<IView> Build { get; }
 
-        public IReadOnlyList<IBuilding> Build { get; } //список всех объектов игрока
-        
+        public Result( int playerId, string playerName, decimal money, decimal bonus, decimal unsoldSquare, decimal buildInProgress, decimal resultMoney, IReadOnlyList<IView> build, int rank = 0)
+        {
+            PlayerId = playerId;
+            PlayerName = playerName;
+            Money = money;
+            Bonus = bonus;
+            UnsoldValue = unsoldSquare;
+            BuildInProgress = buildInProgress;
+            ResultMoney = resultMoney;
+            Build = build ?? Array.Empty<IView>();
+            Rank = rank;
+        }
     }
 }

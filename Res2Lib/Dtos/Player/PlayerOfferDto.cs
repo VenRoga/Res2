@@ -10,8 +10,8 @@ namespace Res2ContractsLib.Dtos.Player
         public int PlayerId { get; }
         public int ProjectId { get; }
         public BuildingKindEnum Kind { get; }
-        public decimal Squre { get; }
-        public decimal Prive { get; }
+        public decimal Square { get; }
+        public decimal Price { get; }
         public decimal AdvertsPrice { get; }
         public decimal LastAdvertPrice { get; }
 
@@ -20,8 +20,8 @@ namespace Res2ContractsLib.Dtos.Player
             PlayerId = playerId;
             ProjectId = projectId;
             Kind = kind;
-            Squre = squre;
-            Prive = prive;
+            Square = squre;
+            Price = prive;
             AdvertsPrice = advertsPrice;
             LastAdvertPrice = lastAdvertPrice;
         }

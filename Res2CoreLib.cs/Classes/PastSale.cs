@@ -1,8 +1,5 @@
 ﻿using Res2ContractsLib.Enums;
 using Res2ContractsLib.Interfaces;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Res2CoreLib.Classes
 {
@@ -18,14 +15,14 @@ namespace Res2CoreLib.Classes
         public decimal Price { get; } //стоимость
         public decimal Prib { get; } //прибыль
 
-        public PastSale(int id, int date, BuildingKindEnum kind, decimal square, decimal price)
+        public PastSale(int id, int date, BuildingKindEnum kind, decimal square, decimal price, decimal prib = 0m)
         {
             Id = id;
             Date = date;
             Kind = kind;
             Square = square;
             Price = price;
-            Prib = square * price; //выручка = метры * цену
+            Prib = prib != 0m ? prib : square * price; //выручка = метры * цену
         }
     }
 }
