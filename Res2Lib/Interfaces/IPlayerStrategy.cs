@@ -10,6 +10,6 @@ namespace Res2ContractsLib.Interfaces
     {
         string Name { get; } //название стратегии
         string Description { get; } //описание
-        TurnDecision Decide(IPlayer player, IGameContext context); //ход машины по стратегии
+        Res Res(IPlayer player, IGameContext context); //ход машины по стратегии
     }
 }
