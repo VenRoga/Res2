@@ -21,10 +21,10 @@ namespace Res2ConsoleApp
         public string Name => "Игрок";
         public string Description => "Ручное управление через консольное меню";
 
-        public TurnDecision Decide(IPlayer player, IGameContext context)
+        public Res Res(IPlayer player, IGameContext context)
         {
-            var investments = new List<InvestmentDecisions>();
-            var listings = new List<ListDecisions>();
+            var investments = new List<InvestRes>();
+            var listings = new List<ListRes>();
             var ads = new List<AdDecisions>();
 
             while (true)
@@ -68,7 +68,7 @@ namespace Res2ConsoleApp
                             Console.WriteLine($"[!] План превышает баланс: {finalPlanned:N0} > {player.Money:N0}. Скорректируйте план.");
                             break;
                         }
-                        return new TurnDecision(investments, listings, ads);
+                        return new Res(investments, listings, ads);
                     default:
                         Console.WriteLine("Неизвестная команда. Введите цифру от 0 до 4.");
                         break;
@@ -78,8 +78,8 @@ namespace Res2ConsoleApp
 
         private static decimal CalculatePlannedSpending(
             IGameContext context,
-            List<InvestmentDecisions> investments,
-            List<ListDecisions> listings,
+            List<InvestRes> investments,
+            List<ListRes> listings,
             List<AdDecisions> ads)
         {
             decimal total = 0m;
@@ -123,7 +123,7 @@ namespace Res2ConsoleApp
             }
         }
 
-        private static void AddInvestmentOption(IGameContext context, List<InvestmentDecisions> investments, decimal availableMoney)
+        private static void AddInvestmentOption(IGameContext context, List<InvestRes> investments, decimal availableMoney)
         {
             var kinds = context.Build.Keys.OrderBy(k => (int)k).ToList();
 
@@ -170,11 +170,11 @@ namespace Res2ConsoleApp
             }
 
             investments.RemoveAll(x => x.Kind == selectedKind);
-            investments.Add(new InvestmentDecisions(selectedKind, newCount));
+            investments.Add(new InvestRes(selectedKind, newCount));
             Console.WriteLine($"Добавлено в план строительства (итого по типу: {newCount} шт.).");
         }
 
-        private static void AddListingOption(IPlayer player, IGameContext context, List<ListDecisions> listings, decimal availableMoney)
+        private static void AddListingOption(IPlayer player, IGameContext context, List<ListRes> listings, decimal availableMoney)
         {
             var availableHouses = player.View
                 .Where(v => v.Build.Kind != BuildingKindEnum.Supermarket && v.UnSoldSquare > 0m)
@@ -215,7 +215,7 @@ namespace Res2ConsoleApp
                 maxAd);
 
             listings.RemoveAll(x => x.ProjectId == selected.Id);
-            listings.Add(new ListDecisions(selected.Id, square, price, ad));
+            listings.Add(new ListRes(selected.Id, square, price, ad));
             Console.WriteLine("Заявка на продажу добавлена.");
         }
 

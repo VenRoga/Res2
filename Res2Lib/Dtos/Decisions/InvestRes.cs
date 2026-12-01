@@ -6,12 +6,12 @@ namespace Res2ContractsLib.Dtos.Decisions
     /// <summary>
     /// дто для действия построить n проектов какого то типа, сколько стоить будет будет выдавать context
     /// </summary>
-    public class InvestmentDecisions
+    public class InvestRes
     {
         public BuildingKindEnum Kind { get; }
         public int Count { get; }
 
-        public InvestmentDecisions(BuildingKindEnum kind, int count)
+        public InvestRes(BuildingKindEnum kind, int count)
         {
             Kind = kind;
             Count = count;
