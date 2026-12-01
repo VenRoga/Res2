@@ -3,9 +3,6 @@ using Res2ContractsLib.Dtos.Player;
 using Res2ContractsLib.Enums;
 using Res2ContractsLib.Interfaces;
 using Res2ContractsLib.Interfaces.BaseContext;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 
 namespace Res2.StrategyBot
 {

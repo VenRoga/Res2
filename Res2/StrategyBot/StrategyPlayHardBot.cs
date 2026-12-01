@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using Res2ContractsLib.Dtos.Decisions;
+﻿using Res2ContractsLib.Dtos.Decisions;
 using Res2ContractsLib.Enums;
 using Res2ContractsLib.Interfaces;
 using Res2ContractsLib.Interfaces.BaseContext;
@@ -15,100 +12,108 @@ namespace Res2.StrategyBot
 
         protected override List<InvestRes> InvestRes(IPlayer player, IGameContext context)
         {
-            var result = new List<InvestRes>();
+            var res = new List<InvestRes>();
 
-            int remainingMonths = context.TotalTime - context.CurrentTime;
-            if (remainingMonths <= 0)
-                return result;
+            int ostTime = context.TotalTime - context.CurrentTime;
+            if (ostTime <= 0)
+            {
+                return res;
+            }
 
             var activeBuilds = player.View
                 .Where(v => !v.IsCompleted(context.CurrentTime))
                 .ToList();
 
-            if (activeBuilds.Count >= 4)
-                return result;
+            if (activeBuilds.Count >= 4) // Не берем больше 4 одновременных строек, чтобы не перегрузить бюджет
+            {
+                return res;
+            }
 
-            // Оцениваем примерную ежемесячную нагрузку от уже начатых строек
-            decimal currentMonthlyBurn = activeBuilds.Sum(v =>
+            decimal currentBurn = activeBuilds.Sum(v =>  // Считаем текущую ежемесячную нагрузку от уже запущенных строек
             {
                 int left = Math.Max(1, v.End - context.CurrentTime + 1);
                 return v.Price / left;
             });
 
-            var targetKind = PickHardBuildingKind(player, context, remainingMonths);
-            if (!context.Build.TryGetValue(targetKind, out var spec) || spec.Time > remainingMonths)
-                return result;
+            var q = PickHardBuildingKind(player, context, ostTime);
+            if (!context.Build.TryGetValue(q, out var spec) || spec.Time > ostTime)
+            {
+                return res;
+            }
 
-            decimal newMonthlyCost = spec.Time > 0 ? spec.Price / spec.Time : spec.Price;
-            decimal totalProjectedMonthly = currentMonthlyBurn + newMonthlyCost;
+            decimal cost = spec.Time > 0 ? spec.Price / spec.Time : spec.Price;
+            decimal totalCost = currentBurn + cost;
 
-            // Требуем запас денег хотя бы на 3 месяца суммарной нагрузки по стройкам
-            if (player.Money < totalProjectedMonthly * 3m)
-                return result;
+            if (Money < spec.Price || Money < totalCost * 3m) //проверяем, что хватает на полную стоимость стройки + запас на 3 месяца
+            {
+                return res;
+            }
 
             int count = 1;
-            // Если денег заметно больше текущей нагрузки и впереди достаточно времени, можно взять 2 объекта
-            if (activeBuilds.Count <= 1 && remainingMonths >= spec.Time + 2 && player.Money >= totalProjectedMonthly * 6m)
+            if (activeBuilds.Count <= 1 && ostTime >= spec.Time + 2 && Money >= spec.Price * 2m && Money >= (currentBurn + cost * 2m) * 6m) // Если строек мало, времени с запасом и денег хватает на 6 месяцев двойной нагрузки - строим сразу 2 объекта
+            {
                 count = 2;
+            }
 
-            result.Add(new InvestRes(targetKind, count));
-            return result;
+            res.Add(new InvestRes(q, count));
+            return res;
         }
 
         protected override List<ListRes> ResList(IPlayer player, IGameContext context)
         {
-            var result = new List<ListRes>();
+            var res = new List<ListRes>();
 
             var houses = player.View
-                .Where(v => v.Build.Kind != BuildingKindEnum.Supermarket && v.UnSoldSquare > 0m)
+                .Where(v => v.Build.Kind != BuildingKindEnum.Supermarket && v.IsCompleted(context.CurrentTime) && v.UnSoldSquare > 0m)
                 .ToList();
 
             if (houses.Count == 0)
-                return result;
+            {
+                return res;
+            }
 
-            decimal baseMarkup = GetHardHousingMarkup(context, player);
-            // Оставляем часть баланса на текущие стройки и супермаркеты
-            decimal availableAdPool = Math.Max(0m, player.Money * 0.15m);
+            decimal flag = GetHardHousingFlag(context, player);
+            decimal adPool = Math.Max(0m, Money * 0.15m); // Выделяем общий лимит на рекламу жилья (до 15% от остатка денег)
 
             foreach (var house in houses)
             {
-                decimal costPerM2 = house.Square > 0 ? house.Build.Price / house.Square : 0m;
-                // Более дорогие/качественные дома получают чуть более высокую наценку
-                decimal qualityBonus = house.Build.Kind switch
+                decimal cost2 = house.Square > 0 ? house.Build.Price / house.Square : 0m;
+                decimal qualityBonus = house.Build.Kind switch // Дополнительная наценка за класс жилья
                 {
                     BuildingKindEnum.BrickHouse => 0.08m,
                     BuildingKindEnum.MonolithicHouse => 0.04m,
                     _ => 0m
                 };
 
-                decimal price = Math.Round(costPerM2 * (baseMarkup + qualityBonus), 0);
+                decimal price = Math.Round(cost2 * (flag + qualityBonus), 0);
 
-                // Выставляем сразу всю доступную площадь, чтобы быстрее оборачивать капитал
                 decimal potentialRevenue = price * house.UnSoldSquare;
-                decimal adBudget = Math.Min(
+
+                decimal adBudget = Math.Min( // Бюджет на рекламу дома: 5% от потенциальной выручки, но не больше доли из общего пула
                     Math.Round(potentialRevenue * 0.05m, 0),
-                    Math.Round(availableAdPool / houses.Count, 0)
+                    Math.Round(adPool / houses.Count, 0)
                 );
 
-                result.Add(new ListRes(house.Id, house.UnSoldSquare, price, Math.Max(0m, adBudget)));
+                res.Add(new ListRes(house.Id, house.UnSoldSquare, price, Math.Max(0m, adBudget)));
             }
 
-            return result;
+            return res;
         }
 
         protected override List<AdDecisions> ResAd(IPlayer player, IGameContext context)
         {
-            var result = new List<AdDecisions>();
+            var res = new List<AdDecisions>();
 
             var activeMarkets = player.View
                 .Where(v => v.Build.Kind == BuildingKindEnum.Supermarket && v.IsCompleted(context.CurrentTime))
                 .ToList();
 
-            if (activeMarkets.Count == 0 || player.Money < 300_000m)
-                return result;
+            if (activeMarkets.Count == 0 || Money < 300_000m)
+            {
+                return res;
+            }
 
-            // В высокий сезон для супермаркетов даём больше рекламы, в межсезонье — умеренно
-            decimal seasonShare = context.Season switch
+            decimal seasonShare = context.Season switch // Доля бюджета на рекламу супермаркетов зависит от сезонного спроса
             {
                 SeasonEnum.Winter => 0.08m,
                 SeasonEnum.Autumn => 0.06m,
@@ -116,44 +121,49 @@ namespace Res2.StrategyBot
                 _ => 0.02m
             };
 
-            decimal totalMarketAd = Math.Min(400_000m * activeMarkets.Count, Math.Round(player.Money * seasonShare, 0));
+            decimal totalMarketAd = Math.Min(400_000m * activeMarkets.Count, Math.Round(Money * seasonShare, 0));
             decimal perMarket = Math.Round(totalMarketAd / activeMarkets.Count, 0);
 
             if (perMarket <= 0m)
-                return result;
+            {
+                return res;
+            }
 
             foreach (var market in activeMarkets)
             {
-                result.Add(new AdDecisions(market.Id, perMarket));
+                res.Add(new AdDecisions(market.Id, perMarket));
             }
 
-            return result;
+            return res;
         }
 
-        private static BuildingKindEnum PickHardBuildingKind(IPlayer player, IGameContext context, int remainingMonths)
+        private static BuildingKindEnum PickHardBuildingKind(IPlayer player, IGameContext context, int ostTime)
         {
             int supermarkets = player.View.Count(v => v.Build.Kind == BuildingKindEnum.Supermarket);
             int houses = player.View.Count(v => v.Build.Kind != BuildingKindEnum.Supermarket);
 
-            // Поддерживаем связку жилых объектов и супермаркетов для синергии и стабильного денежного потока
-            if (houses >= 2 && supermarkets == 0 && context.Build.ContainsKey(BuildingKindEnum.Supermarket) &&
-                context.Build[BuildingKindEnum.Supermarket].Time <= remainingMonths)
+            if (houses >= 2 && supermarkets == 0 && context.Build.ContainsKey(BuildingKindEnum.Supermarket) && // Если уже есть 2+ дома и ни одного супермаркета — добираем супермаркет для баланса
+                context.Build[BuildingKindEnum.Supermarket].Time <= ostTime)
             {
                 return BuildingKindEnum.Supermarket;
             }
 
-            // Если до конца игры осталось мало месяцев, строим самое быстрое из доступного
-            if (remainingMonths <= 6 && context.Build.ContainsKey(BuildingKindEnum.Supermarket))
-                return BuildingKindEnum.Supermarket;
-
-            // Под высокий сезон по жилью (лето/осень) предпочитаем BrickHouse или MonolithicHouse
-            if ((context.Season == SeasonEnum.Spring || context.Season == SeasonEnum.Summer) && remainingMonths >= 9)
+            if (ostTime <= 6 && context.Build.ContainsKey(BuildingKindEnum.Supermarket))  // В конце игры (осталось <= 6 ходов) выгоднее достроить быстрый супермаркет
             {
-                if (context.Build.ContainsKey(BuildingKindEnum.BrickHouse) && context.Build[BuildingKindEnum.BrickHouse].Time <= remainingMonths)
-                    return BuildingKindEnum.BrickHouse;
+                return BuildingKindEnum.Supermarket;
+            }
 
-                if (context.Build.ContainsKey(BuildingKindEnum.MonolithicHouse) && context.Build[BuildingKindEnum.MonolithicHouse].Time <= remainingMonths)
+            if ((context.Season == SeasonEnum.Spring || context.Season == SeasonEnum.Summer) && ostTime >= 9)  // Весной и летом при достаточном запасе времени делаем ставку на более маржинальные дома
+            {
+                if (context.Build.ContainsKey(BuildingKindEnum.BrickHouse) && context.Build[BuildingKindEnum.BrickHouse].Time <= ostTime)
+                {
+                    return BuildingKindEnum.BrickHouse;
+                }
+
+                if (context.Build.ContainsKey(BuildingKindEnum.MonolithicHouse) && context.Build[BuildingKindEnum.MonolithicHouse].Time <= ostTime)
+                {
                     return BuildingKindEnum.MonolithicHouse;
+                }
             }
 
             return context.Build.ContainsKey(BuildingKindEnum.PanelHouse)
@@ -161,9 +171,9 @@ namespace Res2.StrategyBot
                 : BuildingKindEnum.Supermarket;
         }
 
-        private static decimal GetHardHousingMarkup(IGameContext context, IPlayer player)
+        private static decimal GetHardHousingFlag(IGameContext context, IPlayer player)
         {
-            decimal markup = context.Season switch
+            decimal flag = context.Season switch
             {
                 SeasonEnum.Autumn => 1.45m,
                 SeasonEnum.Summer => 1.35m,
@@ -172,16 +182,17 @@ namespace Res2.StrategyBot
                 _ => 1.25m
             };
 
-            // Если у конкурентов уже много проданных квадратных метров, чуть сдерживаем цену ради объёма продаж
-            decimal rivalsSoldSquare = context.Players
-                .Where(p => p.Id != player.Id)
+            decimal rivalsSoldSquare = context.Players // Считаем объем продаж конкурентов: если рынок перенасыщен, немного снижаем наценку
+                .Where(p => p.Id != player.Id) 
                 .SelectMany(p => p.Contract)
                 .Sum(c => c.Square);
 
             if (rivalsSoldSquare > 2000m)
-                markup -= 0.05m;
+            {
+                flag -= 0.05m;
+            }
 
-            return Math.Max(1.08m, markup);
+            return Math.Max(1.08m, flag); // Минимальная наценка +8%, чтобы не уйти в минус
         }
     }
 }

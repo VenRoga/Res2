@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using Res2ContractsLib.Dtos.Decisions;
+﻿using Res2ContractsLib.Dtos.Decisions;
 using Res2ContractsLib.Enums;
 using Res2ContractsLib.Interfaces;
 using Res2ContractsLib.Interfaces.BaseContext;
