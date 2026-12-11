@@ -180,7 +180,8 @@ namespace Res2CoreLib.Classes.BaseClasses
 
                 foreach (var sm in completedMarketsByPlayer[player.Id])
                 {
-                    decimal adMult = 1.0m + (sm.AdMoneyForAgencyCurr * _rules.Advertisement.SupermarketBonus);
+                    decimal adMult =
+                        _rules.CalculateSupermarketAdMultiplier(sm.AdMoneyForAgencyCurr);
                     player.PendingIncome += sm.Build.Prib * seasonMult * adMult * synergyMult;
                 }
             }

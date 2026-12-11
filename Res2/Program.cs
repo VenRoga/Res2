@@ -30,7 +30,7 @@ namespace Res2ConsoleApp
             var rules = new GameRules(
                 initialMoney: initialMoney,
                 buildings: buildings,
-                advertisement: new AdvertisementRules(housBonus: 0.000005m, supermarketBonus: 0.00006m),
+                advertisement: new AdvertisementRules(housBonus: 0.000005m, supermarketBonus: 0.000005m),
                 synergy: new SynergyRules(housBoost: 0.05m, supermarketBoost: 0.1m),
                 seasonMultipli: new SeasonMultipliRules(
                     housing: new Dictionary<SeasonEnum, decimal>
@@ -51,16 +51,6 @@ namespace Res2ConsoleApp
                 delay: new DelayRules(delayVer: 0.1)
             );
 
-            // Фабрики стратегий ботов: создают свежий экземпляр на каждого бота,
-            // чтобы избежать общего состояния при циклическом повторении стратегий,
-            // когда ботов больше, чем типов стратегий.
-            var botStrategyFactories = new Func<IPlayerStrategy>[]
-            {
-                () => new StrategyPlayEasyBot(),
-                () => new StrategyPlayMediumBot(),
-                () => new StrategyPlayHardBot()
-            };
-
             var players = new List<BasePlayer>();
 
             // Первый игрок — человек (выбирает опции в консоли)
@@ -69,13 +59,27 @@ namespace Res2ConsoleApp
                 name: "Игрок 1",
                 money: initialMoney,
                 strategy: new StrategyPlayHuman()
+
             ));
 
             // Остальные (до N) — боты
             for (int i = 1; i < playerCount; i++)
             {
-                var factory = botStrategyFactories[(i - 1) % botStrategyFactories.Length];
-                var botStrategy = factory();
+                Console.WriteLine($"\nВыберите сложность бота {i}:");
+                Console.WriteLine("1. Лёгкий");
+                Console.WriteLine("2. Средний");
+                Console.WriteLine("3. Сложный");
+
+                int difficulty = ReadIntInRange(
+                    "Сложность: ", 1, 3, 1);
+
+                IPlayerStrategy botStrategy = difficulty switch
+                {
+                    2 => new StrategyPlayMediumBot(),
+                    3 => new StrategyPlayHardBot(),
+                    _ => new StrategyPlayEasyBot()
+                };
+
                 players.Add(new BasePlayer(
                     id: i + 1,
                     name: $"Бот {i} ({botStrategy.Name})",
