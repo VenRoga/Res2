@@ -1,5 +1,6 @@
 ﻿using Res2ContractsLib.Dtos.Decisions;
 using Res2ContractsLib.Dtos.Player;
+using Res2ContractsLib.Rules;
 using Res2ContractsLib.Enums;
 using Res2ContractsLib.Interfaces;
 using Res2ContractsLib.Interfaces.BaseContext;
@@ -203,6 +204,17 @@ namespace Res2ConsoleApp
             decimal minSq = selected.UnSoldSquare >= 1m ? 1m : selected.UnSoldSquare;
             decimal square = ReadDecimal($"Сколько кв.м. выставить (макс. {selected.UnSoldSquare:N0}): ", minSq, selected.UnSoldSquare);
             decimal price = ReadDecimal("Цена за 1 кв.м.: ", 1m, MaxPricePerM2);
+
+            decimal selectedCostPerM2 = selected.Build.Price / selected.Square; //показ продажи
+
+            double probability =
+                GameRules.CalculateSaleProbability(price, selectedCostPerM2);
+
+            decimal failedPrice =
+                selectedCostPerM2 * GameRules.FailedSaleMultiplier;
+            Console.WriteLine($"Вероятность успеха: {probability:P2}");
+            Console.WriteLine($"Цена при успехе: {price:N2} у.е./м2");
+            Console.WriteLine($"Цена при неудаче: {failedPrice:N2} у.е./м2");
 
             // Учитываем ранее назначенную рекламу на этот же лот
             var oldListing = listings.FirstOrDefault(x => x.ProjectId == selected.Id);

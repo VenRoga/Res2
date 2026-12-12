@@ -1,6 +1,7 @@
 ﻿using Res2ContractsLib.Dtos;
 using Res2ContractsLib.Dtos.Agency;
 using Res2ContractsLib.Enums;
+using Res2ContractsLib.Rules;
 using Res2ContractsLib.Interfaces;
 using System.Data;
 
@@ -48,14 +49,27 @@ namespace Res2CoreLib.Classes.BaseClasses
 
                     if (actualSale > 0)
                     {
+                        decimal costPerM2 =
+                            request.Build[kind].Price / request.Build[kind].Square;
+
+                        double probability =
+                            GameRules.CalculateSaleProbability(w.Price, costPerM2);
+
+                        decimal actualPrice;
+
+                        if (Random.Shared.NextDouble() < probability)
+                            actualPrice = w.Price;
+                        else
+                            actualPrice = costPerM2 * GameRules.FailedSaleMultiplier;
+
                         result.Add(new SaleResultDto(
                             w.PlayerId,
                             w.ProjectId,
                             actualSale,
-                            w.Price
+                            actualPrice
                         ));
 
-                        ostSquare -= actualSale; //вычитаем проданное из общего 
+                        ostSquare -= actualSale;
                     }
                 }
             }
